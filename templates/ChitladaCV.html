@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ cv.name }} | CV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- ===== Top navbar (LinkedIn style) ===== -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <div class="brand">in</div>
+        <input class="search" type="text" placeholder="ค้นหา" id="searchBox">
+      </div>
+      <nav class="nav-links">
+        <a href="#about" class="nav-item"><span class="ico">🏠</span><span>About</span></a>
+        <a href="#experience" class="nav-item"><span class="ico">💼</span><span>Experience</span></a>
+        <a href="#projects" class="nav-item"><span class="ico">🧪</span><span>Projects</span></a>
+        <a href="#skills" class="nav-item"><span class="ico">⭐</span><span>Skills</span></a>
+        <button class="nav-item" id="themeToggle" type="button"><span class="ico">🌙</span><span>Theme</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===== Main column ===== -->
+    <section class="main-col">
+
+      <!-- Profile card -->
+      <article class="card profile-card">
+        <div class="cover"></div>
+        <div class="profile-body">
+          <div class="avatar">{{ cv.name[0] }}{{ cv.name.split(' ')[1][0] if cv.name.split(' ')|length > 1 else '' }}</div>
+          <h1 class="name">{{ cv.name }} <span class="nick">({{ cv.nickname }})</span></h1>
+          <p class="headline">{{ cv.headline }}</p>
+          <p class="meta">{{ cv.location }} · <a href="#" id="contactLink">Contact info</a></p>
+          <p class="connections"><span id="connCount">{{ cv.connections }}</span> connections</p>
+          <div class="actions">
+            <button class="btn btn-primary" id="connectBtn">+ Connect</button>
+            <button class="btn btn-outline" id="messageBtn">Message</button>
+            <button class="btn btn-outline" onclick="window.print()">Save as PDF</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- About -->
+      <article class="card" id="about">
+        <h2>About</h2>
+        <p class="about-text collapsed" id="aboutText">{{ cv.about }}</p>
+        <button class="link-btn" id="aboutToggle">...see more</button>
+      </article>
+
+      <!-- Experience -->
+      <article class="card" id="experience">
+        <h2>Experience</h2>
+        {% for exp in cv.experience %}
+        <div class="item">
+          <div class="logo">{{ exp.logo }}</div>
+          <div class="item-body">
+            <h3>{{ exp.title }}</h3>
+            <p class="sub">{{ exp.org }}</p>
+            <p class="muted">{{ exp.period }}</p>
+            <ul>
+              {% for p in exp.points %}<li>{{ p }}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endfor %}
+      </article>
+
+      <!-- Education -->
+      <article class="card" id="education">
+        <h2>Education</h2>
+        {% for edu in cv.education %}
+        <div class="item">
+          <div class="logo kku">{{ edu.logo }}</div>
+          <div class="item-body">
+            <h3>{{ edu.school }}</h3>
+            <p class="sub">{{ edu.degree }}</p>
+            <p class="muted">{{ edu.period }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </article>
+
+      <!-- Projects -->
+      <article class="card" id="projects">
+        <h2>Projects</h2>
+        <div class="filter-bar" id="filterBar"></div>
+        <div class="project-grid">
+          {% for pj in cv.projects %}
+          <div class="project" data-tags="{{ pj.tags|join(',') }}">
+            <h3>{{ pj.name }}</h3>
+            <p>{{ pj.desc }}</p>
+            <div class="tags">{% for t in pj.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </article>
+
+      <!-- Skills -->
+      <article class="card" id="skills">
+        <h2>Skills</h2>
+        {% for sk in cv.skills %}
+        <div class="skill {% if loop.index > 4 %}hidden-skill{% endif %}">
+          <div>
+            <h3>{{ sk.name }}</h3>
+            <p class="muted"><span class="endorse-count">{{ sk.endorse }}</span> endorsements</p>
+          </div>
+          <button class="btn btn-outline btn-sm endorse-btn">Endorse</button>
+        </div>
+        {% endfor %}
+        <button class="link-btn" id="skillToggle">Show all {{ cv.skills|length }} skills →</button>
+      </article>
+    </section>
+
+    <!-- ===== Side column ===== -->
+    <aside class="side-col">
+      <article class="card">
+        <h2 class="small">Contact</h2>
+        <p>📧 <a href="mailto:{{ cv.email }}">{{ cv.email }}</a></p>
+        <p>💻 <a href="{{ cv.github }}" target="_blank">GitHub</a></p>
+        <p>📍 {{ cv.location }}</p>
+      </article>
+      <article class="card">
+        <h2 class="small">Languages</h2>
+        {% for lg in cv.languages %}
+        <p><strong>{{ lg.name }}</strong><br><span class="muted">{{ lg.level }}</span></p>
+        {% endfor %}
+      </article>
+      <article class="card">
+        <h2 class="small">Interests</h2>
+        <div class="tags">
+          <span class="tag">AI in Healthcare</span><span class="tag">Cardiovascular Risk</span>
+          <span class="tag">Biostatistics</span><span class="tag">Agentic AI</span><span class="tag">Chatbots</span>
+        </div>
+      </article>
+    </aside>
+  </main>
+
+  <!-- Contact modal -->
+  <div class="modal" id="contactModal">
+    <div class="modal-box">
+      <button class="close" id="closeModal">×</button>
+      <h2>Contact {{ cv.name }}</h2>
+      <p>📧 {{ cv.email }}</p>
+      <p>💻 {{ cv.github }}</p>
+      <p>📍 {{ cv.location }}</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">© 2026 {{ cv.name }} · Built with Flask + HTML + CSS + JavaScript</footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
