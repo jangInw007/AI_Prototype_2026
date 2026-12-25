@@ -102,6 +102,13 @@ CV_DATA = {
     ],
 }
 
+@app.route('/receive_get', methods=['GET'])
+def web_service_API_GET():
+    msg = request.args.get('msg')
+    name = request.args.get('name')
+    print(f'the input message from GET is {msg} from {name}.')
+    return f'{msg} from {name} received !'
+
 @app.route("/ChitladaCV")
 def chitlada_cv():
     return render_template("ChitladaCV.html", cv=CV_DATA)
